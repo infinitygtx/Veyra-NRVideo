@@ -35,24 +35,14 @@ UpdateChecker::~UpdateChecker() {
         reply_->abort();
     }
 }
-void UpdateChecker::startAutomaticCheck() {
-    if (automaticScheduled_ || QCoreApplication::arguments().contains(QStringLiteral("--portable-update-probe"))) return;
-    automaticScheduled_ = true;
-    QTimer::singleShot(2500, this, [this] {
-        // A manual check made during startup already fulfils this run's check.
-        if (!checking() && !manual_) check(false);
-    });
-}
+// Update checks are disabled in this build: the app never contacts GitHub
+// or the download mirrors to look for, download or install new versions.
+void UpdateChecker::startAutomaticCheck() {}
 void UpdateChecker::setDownloadRoute(veyra::portable::DownloadRoute route) {
     route_ = route;
     portable_.setDownloadRoute(route);
 }
-void UpdateChecker::check(bool manual) {
-    if (checking()) { manual_ = manual_ || manual; return; }
-    manual_ = manual;
-    request(endpoint_ == veyra::portable::releaseApiUrl() ? veyra::portable::releaseApiUrl(route_) : endpoint_);
-    emit checkingChanged();
-}
+void UpdateChecker::check(bool) {}
 void UpdateChecker::request(const QUrl& url) {
     usingMirror_ = url != endpoint_;
     body_.clear(); failure_.clear();
