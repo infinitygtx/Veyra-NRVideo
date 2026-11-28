@@ -185,7 +185,10 @@ jobs:
           }
           foreach ($forbidden in 'dxcompiler.dll', 'dxil.dll') {
             if (Test-Path -LiteralPath (Join-Path $stage $forbidden)) {
-              throw "Forbidden third-party/compiler DLL deployed into CI stage: $forbidden"
+              # windeployqt (Qt 6.8.3) copies the DXC shader compiler; the official
+              # packages do not ship it, so drop it instead of failing the build.
+              Remove-Item -LiteralPath (Join-Path $stage $forbidden) -Force
+              Write-Host "Removed $forbidden deployed by windeployqt"
             }
           }
           $qmlModules = 'qml/QtCore/qmldir', 'qml/QtCore/qtqmlcoreplugin.dll',
